@@ -27,7 +27,7 @@ const allTags = [...new Set(posts.flatMap(p => p.data.tags ?? []))].sort();
       <div class="posts-grid">
         {posts.map(post => (
           <article class="post-card">
-            <a href={`/blog/${post.slug}`}>
+            <a href={`/blog/${post.id}`}>
               {post.data.coverImage && (
                 <img src={post.data.coverImage} alt={post.data.title} loading="lazy" />
               )}
