@@ -1,0 +1,62 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Gallery from '../../components/Gallery.astro';
+import VideoEmbed from '../../components/VideoEmbed.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => !data.draft);
+  return posts.map(post => ({ params: { slug: post.slug }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await post.render();
+const { title, description, pubDate, updatedDate, coverImage, tags, gallery, video } = post.data;
+---
+<BaseLayout title={title} description={description} image={coverImage}>
+  <div class="content-wrap">
+    <article class="post-page">
+      <header class="post-header">
+        <div class="post-meta">
+          <time datetime={pubDate.toISOString()}>
+            {pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+          </time>
+          {updatedDate && (
+            <span>· Updated {updatedDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+          )}
+          {tags?.map(tag => <span class="tag">{tag}</span>)}
+        </div>
+        <h1>{title}</h1>
+        {description && <p style="color: var(--text2); font-size: 1.1rem; margin-top: 10px;">{description}</p>}
+      </header>
+
+      {coverImage && (
+        <div class="post-cover">
+          <img src={coverImage} alt={title} />
+        </div>
+      )}
+
+      <div class="post-body">
+        <Content />
+      </div>
+
+      {gallery && gallery.length > 0 && (
+        <div style="margin-top: 3em;">
+          <h2 style="font-size: 1.2rem; margin-bottom: 16px;">Photos</h2>
+          <Gallery images={gallery} alt={title} />
+        </div>
+      )}
+
+      {video && (
+        <div style="margin-top: 3em;">
+          <h2 style="font-size: 1.2rem; margin-bottom: 16px;">Video</h2>
+          <VideoEmbed url={video} title={title} />
+        </div>
+      )}
+
+      <div style="margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border); font-family: var(--sans);">
+        <a href="/blog">← Back to all posts</a>
+      </div>
+    </article>
+  </div>
+</BaseLayout>

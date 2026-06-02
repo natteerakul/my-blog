@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('posts', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+// Collect all tags
+const allTags = [...new Set(posts.flatMap(p => p.data.tags ?? []))].sort();
+---
+<BaseLayout title="Blog">
+  <div class="content-wrap">
+    <div style="padding: 48px 0 20px;">
+      <h1 style="font-size: 2rem; margin-bottom: 8px;">All Posts</h1>
+      <p style="color: var(--text2); font-family: var(--sans);">{posts.length} post{posts.length !== 1 ? 's' : ''}</p>
+
+      {allTags.length > 0 && (
+        <div style="margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px;">
+          {allTags.map(tag => (
+            <span class="tag" style="font-size: 13px; padding: 4px 12px;">{tag}</span>
+          ))}
+        </div>
+      )}
+    </div>
+
+    {posts.length > 0 ? (
+      <div class="posts-grid">
+        {posts.map(post => (
+          <article class="post-card">
+            <a href={`/blog/${post.slug}`}>
+              {post.data.coverImage && (
+                <img src={post.data.coverImage} alt={post.data.title} loading="lazy" />
+              )}
+              <div class="card-body">
+                <div class="card-meta">
+                  <time>{post.data.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</time>
+                  {post.data.tags?.slice(0, 2).map(tag => <span class="tag">{tag}</span>)}
+                </div>
+                <h2>{post.data.title}</h2>
+                {post.data.description && <p>{post.data.description}</p>}
+              </div>
+            </a>
+          </article>
+        ))}
+      </div>
+    ) : (
+      <div class="empty-state">
+        <h2>No posts yet</h2>
+        <p>Go to <a href="/admin">/admin</a> to write your first post.</p>
+      </div>
+    )}
+  </div>
+</BaseLayout>

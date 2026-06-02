@@ -1,0 +1,28 @@
+backend:
+  name: git-gateway          # Netlify Identity + Git Gateway (free)
+  branch: main
+
+media_folder: public/uploads  # where uploaded images are saved in the repo
+public_folder: /uploads        # the URL path images get in the browser
+
+collections:
+  - name: posts
+    label: Blog Posts
+    folder: src/content/posts
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: Title,        name: title,       widget: string }
+      - { label: Description,  name: description, widget: string,   required: false, hint: "Short summary shown on post cards" }
+      - { label: Publish Date, name: pubDate,     widget: datetime, format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false }
+      - { label: Cover Image,  name: coverImage,  widget: image,    required: false, hint: "Main image shown at top of post and on the card" }
+      - { label: Tags,         name: tags,        widget: list,     required: false, hint: "Comma-separated tags e.g. travel, food" }
+      - { label: Body,         name: body,        widget: markdown }
+      - label: Photo Gallery
+        name: gallery
+        widget: list
+        required: false
+        hint: "Upload photos to show as a gallery below the post"
+        field: { label: Photo, name: photo, widget: image }
+      - { label: Video URL,    name: video,       widget: string,   required: false, hint: "YouTube or Vimeo URL — embeds a player below the post" }
+      - { label: Draft,        name: draft,       widget: boolean,  default: false,  hint: "Hide this post from the public site" }

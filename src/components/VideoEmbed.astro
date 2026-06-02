@@ -1,0 +1,29 @@
+---
+interface Props {
+  url: string;   // YouTube or Vimeo URL
+  title?: string;
+}
+
+const { url, title = 'Video' } = Astro.props;
+
+function getEmbedUrl(raw: string): string {
+  // YouTube
+  const yt = raw.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([a-zA-Z0-9_-]{11})/);
+  if (yt) return `https://www.youtube.com/embed/${yt[1]}`;
+  // Vimeo
+  const vm = raw.match(/vimeo\.com\/(\d+)/);
+  if (vm) return `https://player.vimeo.com/video/${vm[1]}`;
+  return raw; // assume already an embed URL
+}
+
+const embedUrl = getEmbedUrl(url);
+---
+
+<div class="video-embed">
+  <iframe
+    src={embedUrl}
+    title={title}
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+    allowfullscreen
+  ></iframe>
+</div>

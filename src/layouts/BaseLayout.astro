@@ -1,0 +1,47 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+}
+const { title, description = 'My personal blog', image } = Astro.props;
+const siteTitle = 'My Blog';
+const currentPath = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content={description} />
+  {image && <meta property="og:image" content={image} />}
+  <meta property="og:title" content={`${title} — ${siteTitle}`} />
+  <meta property="og:description" content={description} />
+  <title>{title} — {siteTitle}</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+</head>
+<body>
+  <div class="site-wrapper">
+    <header class="site-header">
+      <div class="inner">
+        <a href="/" class="site-name">{siteTitle}</a>
+        <nav>
+          <a href="/" class:list={[{ active: currentPath === '/' }]}>Home</a>
+          <a href="/blog" class:list={[{ active: currentPath.startsWith('/blog') }]}>Blog</a>
+          <a href="/about" class:list={[{ active: currentPath === '/about' }]}>About</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <p>© {new Date().getFullYear()} My Blog · Built with <a href="https://astro.build" target="_blank" rel="noopener">Astro</a></p>
+    </footer>
+  </div>
+</body>
+</html>

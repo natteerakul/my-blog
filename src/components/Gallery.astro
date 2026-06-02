@@ -1,0 +1,72 @@
+---
+interface Props {
+  images: string[];   // array of image URLs
+  alt?: string;
+}
+const { images, alt = 'Gallery image' } = Astro.props;
+---
+
+{images && images.length > 0 && (
+  <div class="gallery" id="gallery">
+    {images.map((src, i) => (
+      <div class="gallery-item" data-index={i} onclick={`openLightbox(${i})`}>
+        <img src={src} alt={`${alt} ${i + 1}`} loading="lazy" />
+      </div>
+    ))}
+  </div>
+)}
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightboxOnBackdrop(event)">
+  <button class="lightbox-close" onclick="closeLightbox()">×</button>
+  <button class="lightbox-prev" onclick="prevImage(event)">&#8249;</button>
+  <img id="lightbox-img" src="" alt="Enlarged photo" />
+  <button class="lightbox-next" onclick="nextImage(event)">&#8250;</button>
+</div>
+
+<script define:vars={{ images }}>
+  let current = 0;
+
+  function openLightbox(index) {
+    current = index;
+    document.getElementById('lightbox-img').src = images[current];
+    document.getElementById('lightbox').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function closeLightboxOnBackdrop(e) {
+    if (e.target === document.getElementById('lightbox')) closeLightbox();
+  }
+
+  function prevImage(e) {
+    e.stopPropagation();
+    current = (current - 1 + images.length) % images.length;
+    document.getElementById('lightbox-img').src = images[current];
+  }
+
+  function nextImage(e) {
+    e.stopPropagation();
+    current = (current + 1) % images.length;
+    document.getElementById('lightbox-img').src = images[current];
+  }
+
+  document.addEventListener('keydown', (e) => {
+    const lb = document.getElementById('lightbox');
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') prevImage(e);
+    if (e.key === 'ArrowRight') nextImage(e);
+  });
+
+  // Expose to inline onclick attributes
+  window.openLightbox = openLightbox;
+  window.closeLightbox = closeLightbox;
+  window.closeLightboxOnBackdrop = closeLightboxOnBackdrop;
+  window.prevImage = prevImage;
+  window.nextImage = nextImage;
+</script>
