@@ -1,10 +1,9 @@
-local_backend: true          # ← enables editing locally without login
+# local_backend: true          # ← uncomment this to edit locally without login
 
-# When you deploy to Netlify, comment out local_backend above
-# and uncomment these two lines:
-# backend:
-#   name: git-gateway
-#   branch: main
+# Netlify deployment backend:
+backend:
+  name: git-gateway
+  branch: main
 
 media_folder: public/uploads  # images are saved here
 public_folder: /uploads        # URL prefix for images in the browser
