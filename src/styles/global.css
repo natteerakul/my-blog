@@ -51,6 +51,15 @@ nav a {
 }
 nav a:hover { color: var(--accent); text-decoration: none; }
 nav a.active { color: var(--accent); }
+nav a.admin-link {
+  color: #fff;
+  background: var(--accent);
+  padding: 4px 12px;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 600;
+}
+nav a.admin-link:hover { background: var(--accent-hover); text-decoration: none; color: #fff; }
 
 /* ── Footer ──────────────────────────────────────────────────────────────── */
 footer.site-footer {

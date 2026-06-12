@@ -1,28 +1,101 @@
-backend:
-  name: git-gateway          # Netlify Identity + Git Gateway (free)
-  branch: main
+local_backend: true          # ← enables editing locally without login
 
-media_folder: public/uploads  # where uploaded images are saved in the repo
-public_folder: /uploads        # the URL path images get in the browser
+# When you deploy to Netlify, comment out local_backend above
+# and uncomment these two lines:
+# backend:
+#   name: git-gateway
+#   branch: main
 
+media_folder: public/uploads  # images are saved here
+public_folder: /uploads        # URL prefix for images in the browser
+
+# ── Slug / file settings ───────────────────────────────────────────────────
+slug:
+  encoding: ascii
+  clean_accents: true
+  sanitize_replacement: "-"
+
+# ── Collections ────────────────────────────────────────────────────────────
 collections:
   - name: posts
     label: Blog Posts
+    label_singular: Post
     folder: src/content/posts
     create: true
+    delete: true
     slug: "{{slug}}"
+    preview_path: "/blog/{{slug}}"
+    editor:
+      preview: false           # turn on if you want a live-preview pane
+
     fields:
-      - { label: Title,        name: title,       widget: string }
-      - { label: Description,  name: description, widget: string,   required: false, hint: "Short summary shown on post cards" }
-      - { label: Publish Date, name: pubDate,     widget: datetime, format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false }
-      - { label: Cover Image,  name: coverImage,  widget: image,    required: false, hint: "Main image shown at top of post and on the card" }
-      - { label: Tags,         name: tags,        widget: list,     required: false, hint: "Comma-separated tags e.g. travel, food" }
-      - { label: Body,         name: body,        widget: markdown }
+      # ── Core ────────────────────────────────────────────────────────────
+      - label: Title
+        name: title
+        widget: string
+
+      - label: Description
+        name: description
+        widget: string
+        required: false
+        hint: "Short summary shown on post cards and in search results"
+
+      - label: Publish Date
+        name: pubDate
+        widget: datetime
+        format: "YYYY-MM-DD"
+        date_format: "YYYY-MM-DD"
+        time_format: false
+        default: ""
+
+      - label: Draft
+        name: draft
+        widget: boolean
+        default: false
+        hint: "When ON, the post is hidden from the public site"
+
+      # ── Media ───────────────────────────────────────────────────────────
+      - label: Cover Image
+        name: coverImage
+        widget: image
+        required: false
+        choose_url: true
+        hint: "Main image shown at the top of the post and on the card. Drag & drop or click to upload."
+        media_library:
+          config:
+            multiple: false
+
       - label: Photo Gallery
         name: gallery
         widget: list
         required: false
-        hint: "Upload photos to show as a gallery below the post"
-        field: { label: Photo, name: photo, widget: image }
-      - { label: Video URL,    name: video,       widget: string,   required: false, hint: "YouTube or Vimeo URL — embeds a player below the post" }
-      - { label: Draft,        name: draft,       widget: boolean,  default: false,  hint: "Hide this post from the public site" }
+        hint: "Upload photos — they appear as a grid with a lightbox below the post text. Drag to reorder."
+        add_to_top: false
+        field:
+          label: Photo
+          name: photo
+          widget: image
+          choose_url: true
+
+      - label: Video URL
+        name: video
+        widget: string
+        required: false
+        hint: "Paste a YouTube or Vimeo URL — a responsive player will appear below the post"
+        pattern:
+          - '^(https?://)?(www\.)?(youtube\.com|youtu\.be|vimeo\.com)/.+'
+          - "Must be a YouTube or Vimeo URL"
+
+      # ── Taxonomy ────────────────────────────────────────────────────────
+      - label: Tags
+        name: tags
+        widget: list
+        required: false
+        hint: "Press Enter after each tag. Example: travel, japan, food"
+
+      # ── Body ────────────────────────────────────────────────────────────
+      - label: Body
+        name: body
+        widget: markdown
+        hint: "Write your post here. Use the toolbar to format text, add headings, links, and images."
+        sanitize_preview: false

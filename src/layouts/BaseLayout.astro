@@ -9,6 +9,7 @@ interface Props {
 const { title, description = 'My personal blog', image } = Astro.props;
 const siteTitle = 'My Blog';
 const currentPath = Astro.url.pathname;
+const isDev = import.meta.env.DEV;
 ---
 <!doctype html>
 <html lang="en">
@@ -31,6 +32,7 @@ const currentPath = Astro.url.pathname;
           <a href="/" class:list={[{ active: currentPath === '/' }]}>Home</a>
           <a href="/blog" class:list={[{ active: currentPath.startsWith('/blog') }]}>Blog</a>
           <a href="/about" class:list={[{ active: currentPath === '/about' }]}>About</a>
+          {isDev && <a href="/admin/index.html" class="admin-link">✏ Edit</a>}
         </nav>
       </div>
     </header>
