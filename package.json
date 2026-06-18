@@ -13,7 +13,7 @@
     "cms": "decap-server"
   },
   "dependencies": {
-    "@astrojs/mdx": "^4.0.0",
+    "@astrojs/mdx": "^6.0.3",
     "@astrojs/sitemap": "^3.2.1",
     "astro": "^6.4.3"
   },
